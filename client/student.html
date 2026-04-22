@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estudante — tw_live</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f0f0f;
+      color: #f0f0f0;
+      height: 100vh;
+      display: grid;
+      grid-template-rows: 48px 1fr;
+      grid-template-columns: 1fr 320px;
+      grid-template-areas:
+        "header header"
+        "main   sidebar";
+      overflow: hidden;
+    }
+
+    header {
+      grid-area: header;
+      background: #1a1a1a;
+      border-bottom: 1px solid #2a2a2a;
+      display: flex;
+      align-items: center;
+      padding: 0 1rem;
+      gap: 1rem;
+    }
+
+    .brand { color: #A0522D; font-weight: 700; font-size: 0.9rem; letter-spacing: 0.1em; }
+    #roomLabel { font-size: 0.85rem; color: #888; }
+
+    #recordingBadge {
+      display: none;
+      background: #f87171;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    .status {
+      margin-left: auto;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      background: #222;
+    }
+    .status.success { background: #0d2e1a; color: #4ade80; }
+    .status.error   { background: #2e0d0d; color: #f87171; }
+    .status.info    { color: #888; }
+
+    main {
+      grid-area: main;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    #remoteVideo {
+      width: 100%;
+      max-width: 860px;
+      border-radius: 12px;
+      background: #111;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+    }
+
+    .controls { display: flex; gap: 0.75rem; }
+
+    button {
+      padding: 0.6rem 1.25rem;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    #joinBtn  { background: #A0522D; color: #fff; }
+    #joinBtn:hover:not(:disabled)  { background: #b5622d; }
+
+    #leaveBtn { background: #1a1a1a; color: #f87171; border: 1px solid #f87171; }
+    #leaveBtn:hover:not(:disabled) { background: #2e0d0d; }
+
+    aside {
+      grid-area: sidebar;
+      background: #141414;
+      border-left: 1px solid #2a2a2a;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #2a2a2a;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #888;
+    }
+
+    #chatBox {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    #chatBox::-webkit-scrollbar { width: 4px; }
+    #chatBox::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+    .chat-msg {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding: 0.5rem 0.75rem;
+      background: #1a1a1a;
+      border-radius: 8px;
+      border-left: 2px solid #333;
+      font-size: 0.82rem;
+    }
+
+    .chat-msg.own { border-left-color: #A0522D; }
+    .chat-msg .sender { font-weight: 600; color: #A0522D; font-size: 0.75rem; }
+    .chat-msg .text { color: #ccc; }
+
+    .chat-input-area {
+      padding: 0.75rem;
+      border-top: 1px solid #2a2a2a;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    #chatInput {
+      flex: 1;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      color: #f0f0f0;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    #chatInput:focus { border-color: #A0522D; }
+    #chatSend { background: #A0522D; color: #fff; padding: 0.5rem 0.75rem; min-width: auto; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="brand">TENGAW LIVE</span>
+    <span id="roomLabel">Sala: —</span>
+    <span id="recordingBadge">● REC</span>
+    <span id="status" class="status">Pronto para entrar</span>
+  </header>
+
+  <main>
+    <video id="remoteVideo" autoplay playsinline></video>
+    <div class="controls">
+      <button id="joinBtn">▶ Entrar na Aula</button>
+      <button id="leaveBtn" disabled>⏹ Sair</button>
+    </div>
+  </main>
+
+  <aside>
+    <div class="sidebar-header">💬 Chat da Aula</div>
+    <div id="chatBox"></div>
+    <div class="chat-input-area">
+      <input id="chatInput" type="text" placeholder="Mensagem..." />
+      <button id="chatSend">➤</button>
+    </div>
+  </aside>
+
+  <script src="https://cdn.jsdelivr.net/npm/mediasoup-client@3/dist/mediasoup-client.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/student.js"></script>
+</body>
+</html>
